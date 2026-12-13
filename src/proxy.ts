@@ -2,6 +2,14 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  // Cron routes validate CRON_SECRET themselves and must remain reachable
+  // without a browser session or a working Supabase Auth connection.
+  if (path.startsWith('/api/cron/')) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -23,7 +31,6 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
   const isLoginPage = path === '/login';
   const isAcceptInvitePage = path === '/accept-invite';
   const isPublicApi = path.startsWith('/api/client/');
