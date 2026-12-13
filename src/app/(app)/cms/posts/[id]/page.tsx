@@ -313,7 +313,8 @@ export default function PostEditor({ params }: { params: Promise<{ id: string }>
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setError('You have been signed out. Please sign in again to save your work.'); setSaving(false); return; }
 
-    const previousStatus = form.status;
+    // The dropdown already holds the requested status when the editor saves.
+    const previousStatus = initialStatus;
     // Only stamp `published_at` on the transition INTO published. Setting it
     // on every save meant that fixing a typo on a year-old post re-dated it to
     // today on the live site, and reshuffled the client's blog ordering. The
